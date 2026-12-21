@@ -1,0 +1,132 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// One row per physical facility/branch. Each has own HFR id + HIP id (ABDM requirement).
+model Facility {
+  id        String   @id @default(uuid())
+  name      String
+  hfrId     String   @unique
+  hipId     String   @unique
+  hiuId     String?
+  active    Boolean  @default(true)
+  systems   SoftwareSystem[]
+  patients  PatientMaster[]
+  contexts  CareContext[]
+  consents  Consent[]
+  claims    NhcxClaim[]
+  createdAt DateTime @default(now())
+}
+
+// HIS / LIMS / RIS / Pharmacy / EMR per facility (multi-software)
+model SoftwareSystem {
+  id         String   @id @default(uuid())
+  facilityId String
+  facility   Facility @relation(fields: [facilityId], references: [id])
+  type       String   // HIS | LIMS | RIS | PHARMACY | EMR
+  name       String
+  patientKey String   // e.g. how this system identifies patient (mrn/labId)
+  contexts   CareContext[]
+  @@unique([facilityId, type, name])
+}
+
+// Central patient master index: ABHA -> every system's patient id (most important table)
+model PatientMaster {
+  id          String   @id @default(uuid())
+  facilityId  String
+  facility    Facility @relation(fields: [facilityId], references: [id])
+  abhaNumber  String?
+  abhaAddress String?
+  name        String
+  mobile      String?
+  // per-system ids as JSON: { HIS: "MRN-123", LIMS: "LAB-678", RIS: "RAD-111" }
+  systemIds   Json     @default("{}")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  contexts    CareContext[]
+  @@index([facilityId, abhaNumber])
+}
+
+model AbhaAccount {
+  id          String   @id @default(uuid())
+  abhaNumber  String   @unique
+  abhaAddress String?
+  name        String?
+  mobile      String?
+  txnId       String?
+  xToken      String?  @db.Text
+  raw         Json     @default("{}")
+  createdAt   DateTime @default(now())
+}
+
+model CareContext {
+  id          String   @id @default(uuid())
+  facilityId  String
+  facility    Facility @relation(fields: [facilityId], references: [id])
+  patientId   String
+  patient     PatientMaster @relation(fields: [patientId], references: [id])
+  systemId    String?
+  system      SoftwareSystem? @relation(fields: [systemId], references: [id])
+  reference   String   // OPD-2026-001 / LAB-2026-045 ...
+  display     String
+  linked      Boolean  @default(false)
+  linkToken   String?
+  createdAt   DateTime @default(now())
+  @@unique([facilityId, reference])
+}
+
+model Consent {
+  id          String   @id @default(uuid())
+  facilityId  String
+  facility    Facility @relation(fields: [facilityId], references: [id])
+  consentId   String   @unique
+  abhaAddress String
+  status      String   // REQUESTED | GRANTED | DENIED | REVOKED | EXPIRED
+  dateFrom    DateTime?
+  dateTo      DateTime?
+  purpose     Json     @default("{}")
+  artefact    Json     @default("{}")
+  dataErased  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Fresh Fidelius keypair per HIU data request; private key deleted with data on revoke
+model ConsentKey {
+  id         String   @id @default(uuid())
+  consentId  String
+  requestId  String   @unique
+  publicKey  String   @db.Text
+  privateKey String   @db.Text
+  nonce      String
+  createdAt  DateTime @default(now())
+}
+
+model CallbackLog {
+  id        String   @id @default(uuid())
+  route     String   // on-discover | on-init | on-confirm | hip/on-notify | data-push ...
+  hipId     String?
+  requestId String?
+  body      Json     @default("{}")
+  status    String   @default("received")
+  createdAt DateTime @default(now())
+  @@index([route, requestId])
+}
+
+// NHCX ("M4") - separate track, per-facility participant
+model NhcxClaim {
+  id         String   @id @default(uuid())
+  facilityId String
+  facility   Facility @relation(fields: [facilityId], references: [id])
+  type       String   // ELIGIBILITY | PREAUTH | CLAIM | PAYMENT
+  claimId    String   @unique
+  status     String   @default("DRAFT")
+  fhir       Json     @default("{}")
+  payer      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}

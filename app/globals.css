@@ -1,0 +1,188 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------
+   ABDM / Arogya Setu design tokens
+   Extracted from abdm.gov.in/static/css/main.*.css
+   ------------------------------------------------------------------ */
+@layer base {
+  :root {
+    --abdm-primary: #264488;
+    --abdm-primary-deep: #1b346e;
+    --abdm-secondary: #162a61;
+    --abdm-accent: #ff7a18;
+    --abdm-rust: #c2551e;
+    --abdm-surface: #e9ecf3;
+    --abdm-haze: #eaeef7;
+    --abdm-border: #e9e9f3;
+    --abdm-border-soft: #ededf6;
+  }
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-mist-50 text-ink-900 font-sans;
+  }
+  ::selection {
+    @apply bg-brand-200 text-brand-950;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(203 213 225) transparent;
+  }
+  *::-webkit-scrollbar {
+    @apply h-2 w-2;
+  }
+  *::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-slate-300;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    @apply bg-slate-400;
+  }
+}
+
+@layer components {
+  /* ---------- Surfaces ---------- */
+  .card {
+    @apply rounded-xl border border-mist-200 bg-white shadow-card;
+  }
+  .card-pad {
+    @apply p-5 sm:p-6;
+  }
+  .card-hover {
+    @apply transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lift;
+  }
+  /* ABDM alternating feature-card wash (navy -> rust) */
+  .card-feature {
+    @apply border border-mist-200 bg-feature;
+  }
+
+  /* ---------- Forms ---------- */
+  .input,
+  select,
+  textarea {
+    @apply w-full rounded-md border border-slate-200 bg-white px-3 py-2.5 text-sm text-ink-900 shadow-sm
+           placeholder:text-slate-400 outline-none transition
+           focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 focus:bg-white
+           disabled:bg-mist-50 disabled:text-slate-400;
+  }
+  textarea {
+    @apply min-h-[84px] resize-y;
+  }
+  .label {
+    @apply block text-[11px] font-bold uppercase tracking-wider text-ink-600;
+  }
+  .field {
+    @apply space-y-1.5;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    @apply inline-flex cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-md
+           px-4 py-2.5 text-sm font-medium transition-all duration-150
+           focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25
+           active:scale-[.98] disabled:pointer-events-none disabled:opacity-50;
+  }
+  /* --primary-button #1b346e */
+  .btn-primary {
+    @apply btn bg-brand-700 text-white shadow-sm hover:bg-brand-800 hover:shadow-md active:bg-brand-900;
+  }
+  .btn-accent {
+    @apply btn bg-accent-500 text-white shadow-sm hover:bg-accent-600 hover:shadow-md active:bg-accent-700;
+  }
+  .btn-secondary {
+    @apply btn border border-slate-300 bg-white text-ink-700 shadow-sm hover:bg-mist-50 hover:border-brand-300 hover:text-brand-800;
+  }
+  .btn-ghost {
+    @apply btn bg-transparent text-ink-600 hover:bg-mist-100 hover:text-brand-700;
+  }
+  .btn-danger {
+    @apply btn bg-red-600 text-white shadow-sm hover:bg-red-700 hover:shadow-md;
+  }
+  .btn-outline-accent {
+    @apply btn border border-accent-600 bg-white text-accent-700 shadow-sm hover:bg-accent-700 hover:text-white;
+  }
+  .btn-xs {
+    @apply gap-1.5 rounded px-2.5 py-1.5 text-xs;
+  }
+
+  /* ---------- Badges / pills ---------- */
+  .badge {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded px-2.5 py-1 text-[11px] font-semibold
+           uppercase tracking-wide ring-1 ring-inset;
+  }
+  .badge-slate {
+    @apply badge bg-slate-100 text-ink-600 ring-slate-200;
+  }
+  .badge-green {
+    @apply badge bg-emerald-50 text-emerald-700 ring-emerald-200;
+  }
+  .badge-amber {
+    @apply badge bg-amber-50 text-amber-700 ring-amber-200;
+  }
+  .badge-red {
+    @apply badge bg-rose-50 text-rose-700 ring-rose-200;
+  }
+  .badge-brand {
+    @apply badge bg-brand-50 text-brand-700 ring-brand-200;
+  }
+  .badge-accent {
+    @apply badge bg-accent-50 text-accent-700 ring-accent-200;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded bg-mist-100 px-2 py-0.5 text-[11px] font-medium text-ink-600;
+  }
+
+  /* ---------- Code / data ---------- */
+  .code {
+    @apply font-mono text-[11px] tracking-tight;
+  }
+  .code-chip {
+    @apply inline-flex items-center rounded bg-brand-700 px-2 py-0.5 font-mono text-[11px] text-white;
+  }
+  .pre-json {
+    @apply overflow-auto rounded-md bg-ink-900 p-4 font-mono text-[11.5px] leading-relaxed text-mist-100 shadow-inner;
+  }
+
+  /* ---------- Tables ---------- */
+  .tbl {
+    @apply w-full text-sm;
+  }
+  /* --table-head #264488 */
+  .tbl thead th {
+    @apply border-b border-brand-600 bg-brand-600 px-3 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-white first:rounded-l last:rounded-r;
+  }
+  .tbl tbody tr {
+    @apply border-b border-mist-200 transition-colors last:border-0;
+  }
+  .tbl tbody tr:hover {
+    @apply bg-mist-50;
+  }
+
+  /* ---------- Layout helpers ---------- */
+  .stack {
+    @apply space-y-6;
+  }
+  .stack-sm {
+    @apply space-y-3;
+  }
+  .row {
+    @apply flex items-center gap-2;
+  }
+  .grid-auto {
+    @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-4;
+  }
+  .scroll-y {
+    @apply overflow-y-auto;
+  }
+  .divider {
+    @apply h-px w-full bg-mist-200;
+  }
+  /* ABDM section heading rule */
+  .rule-title {
+    @apply relative pl-3 text-[11px] font-bold uppercase tracking-[.16em] text-brand-600 before:absolute before:left-0 before:top-1/2 before:h-4 before:w-1 before:-translate-y-1/2 before:rounded-sm before:bg-accent-500;
+  }
+}
