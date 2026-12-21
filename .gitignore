@@ -46,3 +46,8 @@ Thumbs.db
 
 # Vercel
 .vercel
+
+# Database backups (pg_dump output) - local artifacts, not source
+*.dump
+*.backup
+abdm-backup.*
